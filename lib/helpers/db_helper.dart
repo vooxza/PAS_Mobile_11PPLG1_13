@@ -23,7 +23,7 @@ class DBHelper {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute(
           'CREATE TABLE contacts(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)',
@@ -31,6 +31,16 @@ class DBHelper {
         await db.execute(
           'CREATE TABLE favorites(id INTEGER PRIMARY KEY, product TEXT)',
         );
+        await db.execute(
+          'CREATE TABLE cart(id INTEGER PRIMARY KEY, productId INTEGER, title TEXT, price REAL, image TEXT, quantity INTEGER)',
+        );
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute(
+            'CREATE TABLE IF NOT EXISTS cart(id INTEGER PRIMARY KEY, productId INTEGER, title TEXT, price REAL, image TEXT, quantity INTEGER)',
+          );
+        }
       },
     );
   }
@@ -90,5 +100,65 @@ class DBHelper {
       where: 'id = ?',
       whereArgs: [id],
     );
+  }
+
+  // Cart Methods
+  Future<int> insertCart({
+    required int productId,
+    required String title,
+    required double price,
+    required String image,
+    required int quantity,
+  }) async {
+    final client = await db;
+    return client.insert(
+      'cart',
+      {
+        'productId': productId,
+        'title': title,
+        'price': price,
+        'image': image,
+        'quantity': quantity,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getCart() async {
+    final client = await db;
+    return client.query('cart', orderBy: 'id DESC');
+  }
+
+  Future<int> deleteCartById(int id) async {
+    final client = await db;
+    return await client.delete(
+      'cart',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<int> deleteCartByProductId(int productId) async {
+    final client = await db;
+    return await client.delete(
+      'cart',
+      where: 'productId = ?',
+      whereArgs: [productId],
+    );
+  }
+
+  Future<int> updateCart(int productId, int quantity) async {
+    final client = await db;
+    return await client.update(
+      'cart',
+      {'quantity': quantity},
+      where: 'productId = ?',
+      whereArgs: [productId],
+    );
+  }
+
+  Future<void> clearCart() async {
+    final client = await db;
+    await client.delete('cart');
   }
 }

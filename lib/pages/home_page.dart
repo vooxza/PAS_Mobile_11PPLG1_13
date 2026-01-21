@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:pas_mobile_11pplg1_13/controllers/bottomnav_controller.dart';
 import 'package:pas_mobile_11pplg1_13/controllers/product_controller.dart';
 import 'package:pas_mobile_11pplg1_13/controllers/profile_controller.dart';
+import 'package:pas_mobile_11pplg1_13/pages/cart_page.dart';
 import 'package:pas_mobile_11pplg1_13/pages/favorite_page.dart';
 import 'package:pas_mobile_11pplg1_13/pages/product_page.dart';
 import 'package:pas_mobile_11pplg1_13/pages/profile_page.dart';
@@ -15,6 +16,7 @@ class HomePage extends StatelessWidget {
   final List<Widget> pages = [
     ProductPage(),
     FavoritePage(),
+    CartPage(),
     ProfilePage(),
   ];
 
@@ -64,6 +66,11 @@ class HomePage extends StatelessWidget {
                   icon: Icon(Icons.star_border),
                   activeIcon: Icon(Icons.star),
                   label: "Favorite",
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.shopping_cart_outlined),
+                  activeIcon: Icon(Icons.shopping_cart),
+                  label: "Cart",
                 ),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.person_outline),

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:pas_mobile_11pplg1_13/controllers/loginapi_controller.dart';
 import 'package:pas_mobile_11pplg1_13/pages/home_page.dart';
 import 'package:pas_mobile_11pplg1_13/pages/registerapi_page.dart';
+import 'package:pas_mobile_11pplg1_13/widgets/responsive_layout.dart';
 
 class LoginApiPage extends StatelessWidget {
   LoginApiPage({super.key});
@@ -12,101 +13,143 @@ class LoginApiPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF6A11CB), Color(0xFF2575FC)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+      body: ResponsiveLayout(
+        mobile: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 80),
-
+              const SizedBox(height: 70),
               const Text(
                 "Welcome Back!",
                 style: TextStyle(
-                  fontSize: 32,
+                  fontSize: 24,
+                  color: Colors.black,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Image.asset('assets/image.png', width: 150, height: 150),
+              const SizedBox(height: 10),
+
+              TextField(
+                controller: controller.username,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: 'Username',
                 ),
               ),
               const SizedBox(height: 10),
 
-              Image.asset(
-                'assets/image.png',
-                width: 200,
-                height: 200,
+              TextField(
+                controller: controller.password,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: 'Password',
+                ),
               ),
               const SizedBox(height: 20),
 
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.15),
-                      blurRadius: 12,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
+              Obx(() {
+                return ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(120, 45),
+                  ),
+                  onPressed: controller.isLoading.value
+                      ? null
+                      : () async {
+                          await controller.login();
+
+                          if (controller.loginStatus.value
+                              .toLowerCase()
+                              .contains("success")) {
+                            Get.snackbar(
+                              "Login Berhasil",
+                              "Selamat datang kembali!",
+                              snackPosition: SnackPosition.TOP,
+                              backgroundColor: Colors.green.shade600,
+                              colorText: Colors.white,
+                            );
+                            Get.offAll(() => HomePage());
+                          }
+                        },
+                  child: controller.isLoading.value
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.black,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text("Login"),
+                );
+              }),
+
+              const SizedBox(height: 20),
+
+              TextButton(
+                onPressed: () => Get.to(() => RegisterapiPage()),
+                child: const Text("Belum punya akun? Register di sini"),
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.blue,
+              ),
+              ),
+            ],
+          ),
+        ),
+        tablet: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 500,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    TextField(
-                      controller: controller.username,
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(Icons.person),
-                        labelText: "Username",
-                        filled: true,
-                        fillColor: Colors.grey.shade100,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                    const SizedBox(height: 30),
+                    const Text(
+                      "Welcome Back!",
+                      style: TextStyle(
+                        fontSize: 28,
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-
-                    const SizedBox(height: 15),
-
+                    const SizedBox(height: 20),
+                    Image.asset('assets/image.png', width: 200, height: 200),
+                    const SizedBox(height: 20),
+                    TextField(
+                      controller: controller.username,
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        labelText: 'Username',
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     TextField(
                       controller: controller.password,
                       obscureText: true,
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(Icons.lock),
-                        labelText: "Password",
-                        filled: true,
-                        fillColor: Colors.grey.shade100,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        labelText: 'Password',
                       ),
                     ),
-
-                    const SizedBox(height: 25),
-
+                    const SizedBox(height: 24),
                     Obx(() {
                       return SizedBox(
                         width: double.infinity,
                         height: 50,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2575FC),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
+                            minimumSize: const Size(double.infinity, 50),
                           ),
                           onPressed: controller.isLoading.value
                               ? null
                               : () async {
                                   await controller.login();
-
                                   if (controller.loginStatus.value
                                       .toLowerCase()
                                       .contains("success")) {
@@ -121,40 +164,31 @@ class LoginApiPage extends StatelessWidget {
                                   }
                                 },
                           child: controller.isLoading.value
-                              ? const CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                )
-                              : const Text(
-                                  "Login",
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.black,
+                                    strokeWidth: 2,
                                   ),
-                                ),
+                                )
+                              : const Text("Login"),
                         ),
                       );
                     }),
-
-                    const SizedBox(height: 15),
-
+                    const SizedBox(height: 16),
                     TextButton(
                       onPressed: () => Get.to(() => RegisterapiPage()),
-                      child: const Text(
-                        "Belum punya akun? Register di sini",
-                        style: TextStyle(
-                          color: Color(0xFF2575FC),
-                          fontWeight: FontWeight.w600,
-                        ),
+                      child: const Text("Belum punya akun? Register di sini"),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.blue,
                       ),
                     ),
                   ],
                 ),
               ),
-
-              const SizedBox(height: 40),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
