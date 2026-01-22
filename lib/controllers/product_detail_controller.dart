@@ -1,63 +1,75 @@
 import 'package:get/get.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:pas_mobile_11pplg1_13/models/product_model.dart';
-import 'package:pas_mobile_11pplg1_13/helpers/db_helper.dart';
 import 'package:pas_mobile_11pplg1_13/controllers/cart_controller.dart';
 
 class ProductDetailController extends GetxController {
   late ProductModel product;
   var quantity = 1.obs;
   var isAddingToCart = false.obs;
-  final DBHelper dbHelper = DBHelper();
+
+  final firestore = FirebaseFirestore.instance;
 
   @override
   void onInit() {
     super.onInit();
-    // Get the product from arguments passed via Get.to()
     if (Get.arguments != null && Get.arguments is ProductModel) {
       product = Get.arguments as ProductModel;
     }
   }
 
-  /// Increment product quantity
+  /// ➕ Tambah quantity
   void incrementQuantity() {
     quantity.value++;
   }
 
-  /// Decrement product quantity (minimum is 1)
+  /// ➖ Kurangi quantity (min 1)
   void decrementQuantity() {
     if (quantity.value > 1) {
       quantity.value--;
     }
   }
 
-  /// Reset quantity to 1
+  /// 🔄 Reset ke 1
   void resetQuantity() {
     quantity.value = 1;
   }
 
-  /// Add product to cart with current quantity
+  /// 🛒 Add to Cart (Firestore)
   Future<bool> addToCart() async {
     try {
       isAddingToCart(true);
-      
-      // Get or create CartController
-      CartController cartController;
-      if (Get.isRegistered<CartController>()) {
-        cartController = Get.find<CartController>();
-      } else {
-        cartController = Get.put(CartController());
-      }
-      
-      // Add item through CartController which will reload the cart
-      await cartController.addItemToCart(
-        productId: product.id,
-        title: product.title,
-        price: product.price,
-        image: product.image,
-        quantity: quantity.value,
-      );
 
-      // Show success message
+      // cek apakah produk sudah ada di cart
+      final existing = await firestore
+          .collection('cart')
+          .where('productId', isEqualTo: product.id)
+          .get();
+
+      if (existing.docs.isNotEmpty) {
+        // kalau sudah ada → update quantity
+        final doc = existing.docs.first;
+        final oldQty = doc['quantity'] as int;
+
+        await doc.reference.update({
+          'quantity': oldQty + quantity.value,
+        });
+      } else {
+        // kalau belum ada → tambah baru
+        await firestore.collection('cart').add({
+          'productId': product.id,
+          'title': product.title,
+          'price': product.price,
+          'image': product.image,
+          'quantity': quantity.value,
+        });
+      }
+
+      // refresh cart controller kalau ada
+      if (Get.isRegistered<CartController>()) {
+        Get.find<CartController>().fetchCart();
+      }
+
       Get.snackbar(
         "Success",
         "${product.title} added to cart!",
@@ -79,31 +91,51 @@ class ProductDetailController extends GetxController {
     }
   }
 
-  /// Check if product is in cart
+  /// 🔍 Cek apakah produk ada di cart
   Future<bool> isProductInCart() async {
     try {
-      final cartItems = await dbHelper.getCart();
-      return cartItems.any((item) => item['productId'] == product.id);
+      final snapshot = await firestore
+          .collection('cart')
+          .where('productId', isEqualTo: product.id)
+          .get();
+
+      return snapshot.docs.isNotEmpty;
     } catch (e) {
       return false;
     }
   }
 
-  /// Get quantity of product in cart
+  /// 🔢 Ambil quantity produk di cart
   Future<int> getCartQuantity() async {
     try {
-      final cartItems = await dbHelper.getCart();
-      final item = cartItems.firstWhereOrNull((item) => item['productId'] == product.id);
-      return item?['quantity'] ?? 0;
+      final snapshot = await firestore
+          .collection('cart')
+          .where('productId', isEqualTo: product.id)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        return snapshot.docs.first['quantity'] ?? 0;
+      }
+      return 0;
     } catch (e) {
       return 0;
     }
   }
 
-  /// Update product quantity in cart
+  /// ✏️ Update quantity di cart
   Future<bool> updateCartQuantity(int newQuantity) async {
     try {
-      await dbHelper.updateCart(product.id, newQuantity);
+      final snapshot = await firestore
+          .collection('cart')
+          .where('productId', isEqualTo: product.id)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        await snapshot.docs.first.reference.update({
+          'quantity': newQuantity,
+        });
+      }
+
       return true;
     } catch (e) {
       Get.snackbar(
@@ -115,16 +147,25 @@ class ProductDetailController extends GetxController {
     }
   }
 
-  /// Remove product from cart
+  /// ❌ Hapus produk dari cart
   Future<bool> removeFromCart() async {
     try {
-      await dbHelper.deleteCartByProductId(product.id);
+      final snapshot = await firestore
+          .collection('cart')
+          .where('productId', isEqualTo: product.id)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        await doc.reference.delete();
+      }
+
       Get.snackbar(
         "Removed",
         "${product.title} removed from cart",
         snackPosition: SnackPosition.TOP,
         duration: const Duration(seconds: 2),
       );
+
       return true;
     } catch (e) {
       Get.snackbar(

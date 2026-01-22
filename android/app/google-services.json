@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "203614590289",
+    "project_id": "tugaspaymentgateway",
+    "storage_bucket": "tugaspaymentgateway.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:203614590289:android:9fb5ad7d5a858a20c96f70",
+        "android_client_info": {
+          "package_name": "com.example.pas_mobile_11pplg1_13"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQf8u8IE3lBWqejM9f9CVxcoV-usdUJRQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
