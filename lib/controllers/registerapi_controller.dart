@@ -19,7 +19,7 @@ class RegisterapiController extends GetxController {
   Future<void> register() async {
     final user = username.text.trim();
     final pass = password.text.trim();
-    final full = password.text.trim();
+    final full = fullname.text.trim();
     final email = emails.text.trim();
 
     if (user.isEmpty || pass.isEmpty || full.isEmpty || email.isEmpty) {
@@ -54,6 +54,8 @@ class RegisterapiController extends GetxController {
           await prefs.setString('full_name', full);
           await prefs.setString('email', email);
 
+          registerStatus.value = "success";
+
           Get.snackbar(
             "Sukses",
             registerModel.message,
@@ -61,6 +63,8 @@ class RegisterapiController extends GetxController {
             duration: const Duration(seconds: 2),
           );
 
+          // Tunggu snackbar selesai ditampilkan sebelum navigate
+          await Future.delayed(const Duration(milliseconds: 2500));
           Get.offAllNamed(AppRoutes.loginapi);
         } else {
           registerStatus.value = "register gagal: ${registerModel.message}";
