@@ -41,6 +41,9 @@ dependencies:
   sqflite: ^2.4.2
   firebase_core: ^4.4.0
   cloud_firestore: ^6.1.2
+  webview_flutter: ^4.4.2  # Untuk payment gateway web
+  url_launcher: ^6.2.1  # Untuk buka browser payment
+  
   
 
 dev_dependencies:

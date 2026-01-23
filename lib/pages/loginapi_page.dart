@@ -5,10 +5,21 @@ import 'package:pas_mobile_11pplg1_13/pages/home_page.dart';
 import 'package:pas_mobile_11pplg1_13/pages/registerapi_page.dart';
 import 'package:pas_mobile_11pplg1_13/widgets/responsive_layout.dart';
 
-class LoginApiPage extends StatelessWidget {
-  LoginApiPage({super.key});
+class LoginApiPage extends StatefulWidget {
+  const LoginApiPage({super.key});
 
-  final LoginApiController controller = Get.put(LoginApiController());
+  @override
+  State<LoginApiPage> createState() => _LoginApiPageState();
+}
+
+class _LoginApiPageState extends State<LoginApiPage> {
+  late LoginApiController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.put(LoginApiController());
+  }
 
   @override
   Widget build(BuildContext context) {

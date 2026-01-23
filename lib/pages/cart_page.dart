@@ -15,6 +15,14 @@ class CartPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text("Shopping Cart"),
         centerTitle: true,
+        
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+          onPressed: () {
+            Get.back(); 
+          },
+        ),
+      
         actions: [
           Obx(
             () => cartController.cartItems.isEmpty
@@ -29,7 +37,7 @@ class CartPage extends StatelessWidget {
         ],
       ),
       body: Obx(() {
-        if (cartController.isLoading.value) {
+        if (cartController.isLoading.value && cartController.cartItems.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
 
@@ -84,7 +92,6 @@ class CartPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 10),
 
-                          // 🔥 KONTROL JUMLAH (PAKAI DOC ID FIRESTORE)
                           Row(
                             children: [
                               IconButton(
@@ -124,7 +131,6 @@ class CartPage extends StatelessWidget {
                         const SizedBox(height: 20),
                         IconButton(
                           onPressed: () {
-                        
                             cartController.removeFromCart(item.productId);
                           },
                           icon: const Icon(Icons.delete, color: Colors.red),
@@ -143,34 +149,50 @@ class CartPage extends StatelessWidget {
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            boxShadow: [
+              BoxShadow(color: Colors.black12, blurRadius: 10, spreadRadius: 1)
+            ],
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Obx(
-                () => Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text("Total"),
-                    Text(
-                      "\$${cartController.totalPrice}",
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blue,
-                      ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text("Total Pembayaran", style: TextStyle(fontSize: 16)),
+                  Text(
+                    "\$${cartController.totalPrice}",
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               const SizedBox(height: 20),
+              
+              // TOMBOL PEMBAYARAN (SISWA 3: Payment Gateway)
               SizedBox(
                 width: double.infinity,
-                height: 50,
+                height: 55,
                 child: ElevatedButton(
-                  onPressed: () {
-                    cartController.checkout();
-                  },
-                  child: const Text("Checkout"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: cartController.isLoading.value 
+                    ? null 
+                    : () => cartController.proceedToPayment(),
+                  child: cartController.isLoading.value
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text(
+                        "Bayar Sekarang",
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
                 ),
               ),
             ],
@@ -187,7 +209,11 @@ class CartPage extends StatelessWidget {
           tablet: Row(
             children: [
               Expanded(flex: 2, child: listSection),
-              SizedBox(width: 350, child: summarySection),
+              // Siswa 2: Penyesuaian lebar summarySection agar responsif di tablet
+              SizedBox(
+                width: MediaQuery.of(context).size.width * 0.35, 
+                child: summarySection,
+              ),
             ],
           ),
         );

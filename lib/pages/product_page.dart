@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pas_mobile_11pplg1_13/controllers/product_controller.dart';
+import 'package:pas_mobile_11pplg1_13/controllers/bottomnav_controller.dart';
 import 'package:pas_mobile_11pplg1_13/pages/product_detail_page.dart';
 import 'package:pas_mobile_11pplg1_13/widgets/widget_bookmark.dart';
 import 'package:pas_mobile_11pplg1_13/widgets/responsive_layout.dart';
@@ -15,16 +16,33 @@ class ProductPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F4F6),
 
+      // ... (keep other parts same)
+
       appBar: AppBar(
-        title: const Text(
-          "Products",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
         backgroundColor: Colors.white,
         elevation: 0,
         foregroundColor: Colors.black,
+        title: const Text(
+          "Product Details",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
+        actions: [
+          // TOMBOL MENUJU KERANJANG
+          IconButton(
+            icon: const Icon(Icons.shopping_cart_outlined),
+            onPressed: () {
+              // Pindah tab ke index 2 (Cart) di HomePage
+              Get.find<BottomNavController>().changeTab(2);
+              // Kembali ke halaman utama (HomePage)
+              Get.back(); 
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
+      
+
 
       body: Obx(() {
         if (controller.isLoading.value) {

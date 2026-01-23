@@ -43,8 +43,8 @@ class LoginApiController extends GetxController {
 
         if (loginModel.status == true) {
           final prefs = await SharedPreferences.getInstance();
-          if (loginModel.token != null && loginModel.token!.isNotEmpty) {
-            await prefs.setString('token', loginModel.token!);
+          if (loginModel.token.isNotEmpty) {
+            await prefs.setString('token', loginModel.token);
             print("✅ Token tersimpan: ${loginModel.token}");
           } else {
             print("⚠️ Token kosong atau null");

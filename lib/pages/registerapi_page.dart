@@ -1,15 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:pas_mobile_11pplg1_13/controllers/loginapi_controller.dart';
 import 'package:pas_mobile_11pplg1_13/controllers/registerapi_controller.dart';
-import 'package:pas_mobile_11pplg1_13/pages/home_page.dart';
 import 'package:pas_mobile_11pplg1_13/pages/loginapi_page.dart';
 import 'package:pas_mobile_11pplg1_13/widgets/responsive_layout.dart';
 
-class RegisterapiPage extends StatelessWidget {
-  RegisterapiPage({super.key});
+class RegisterapiPage extends StatefulWidget {
+  const RegisterapiPage({super.key});
 
-  final RegisterapiController controller = Get.put(RegisterapiController());
+  @override
+  State<RegisterapiPage> createState() => _RegisterapiPageState();
+}
+
+class _RegisterapiPageState extends State<RegisterapiPage> {
+  late RegisterapiController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.put(RegisterapiController());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,21 +86,8 @@ class RegisterapiPage extends StatelessWidget {
                   ),
                   onPressed: controller.isLoading.value
                       ? null
-                      : () async {
-                          await controller.register();
-
-                          if (controller.registerStatus.value
-                              .toLowerCase()
-                              .contains("success")) {
-                            Get.snackbar(
-                              "Login Berhasil",
-                              "Selamat datang !",
-                              snackPosition: SnackPosition.TOP,
-                              backgroundColor: Colors.green.shade600,
-                              colorText: Colors.white,
-                            );
-                            Get.offAll(() => LoginApiPage());
-                          }
+                      : () {
+                          controller.register();
                         },
                   child: controller.isLoading.value
                       ? const SizedBox(

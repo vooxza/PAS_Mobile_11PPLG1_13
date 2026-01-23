@@ -9,8 +9,7 @@ plugins {
 
 android {
     namespace = "com.example.pas_mobile_11pplg1_13"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.3.13750724"
+    compileSdk = 36
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -24,8 +23,8 @@ android {
     defaultConfig {
         applicationId = "com.example.pas_mobile_11pplg1_13"
 
-        // 🔥 FIREBASE BUTUH MIN SDK 21
-        minSdk = flutter.minSdkVersion
+        // 🔥 FIREBASE BUTUH MIN SDK 23
+        minSdk = 23
 
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
