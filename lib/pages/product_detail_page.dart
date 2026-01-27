@@ -26,7 +26,7 @@ class ProductDetailPage extends GetWidget<ProductDetailController> {
         elevation: 0,
         foregroundColor: Colors.black,
         title: const Text(
-          "Product Details",
+          "Product ",
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,

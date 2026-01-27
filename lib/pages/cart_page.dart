@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pas_mobile_11pplg1_13/controllers/cart_controller.dart';
+import 'package:pas_mobile_11pplg1_13/controllers/bottomnav_controller.dart';
 import 'package:pas_mobile_11pplg1_13/widgets/responsive_layout.dart';
 
 class CartPage extends StatelessWidget {
@@ -19,7 +20,8 @@ class CartPage extends StatelessWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () {
-            Get.back(); 
+            // Switch back to Product tab instead of popping route
+            Get.find<BottomNavController>().changeTab(0);
           },
         ),
       
@@ -79,14 +81,6 @@ class CartPage extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            "\$${item.price}",
-                            style: const TextStyle(
-                              color: Colors.blue,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
