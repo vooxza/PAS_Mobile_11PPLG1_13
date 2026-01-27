@@ -23,23 +23,10 @@ class ProductPage extends StatelessWidget {
         elevation: 0,
         foregroundColor: Colors.black,
         title: const Text(
-          "Product Details",
+          "Products",
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        actions: [
-          // TOMBOL MENUJU KERANJANG
-          IconButton(
-            icon: const Icon(Icons.shopping_cart_outlined),
-            onPressed: () {
-              // Pindah tab ke index 2 (Cart) di HomePage
-              Get.find<BottomNavController>().changeTab(2);
-              // Kembali ke halaman utama (HomePage)
-              Get.back(); 
-            },
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       
 
